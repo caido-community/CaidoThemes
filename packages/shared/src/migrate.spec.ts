@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { migrateTheme } from "./migrate";
+import { isLegacyTheme, migrateTheme } from "./migrate";
 import { PRESETS } from "./presets";
 
 const legacyTheme = {
@@ -153,5 +153,28 @@ describe("migrateTheme", () => {
     expect(migrateTheme({ ...legacyTheme, name: "  " })).toMatchObject({
       name: "Untitled theme",
     });
+  });
+});
+
+describe("isLegacyTheme", () => {
+  it("is true for a 1.x theme", () => {
+    expect(isLegacyTheme(legacyTheme)).toBe(true);
+  });
+
+  it("is false for a v2 theme", () => {
+    expect(
+      isLegacyTheme({
+        version: 2,
+        name: "Current",
+        description: "",
+        author: "",
+        tokens: {},
+      }),
+    ).toBe(false);
+  });
+
+  it("is false for data that is not a theme", () => {
+    expect(isLegacyTheme(undefined)).toBe(false);
+    expect(isLegacyTheme({ name: "No colors" })).toBe(false);
   });
 });

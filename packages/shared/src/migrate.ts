@@ -67,3 +67,7 @@ export const migrateTheme = (stored: unknown) => {
 
   return undefined;
 };
+
+export const isLegacyTheme = (input: unknown) =>
+  !ThemeV2Schema.safeParse(input).success &&
+  ThemeV1Schema.safeParse(input).success;

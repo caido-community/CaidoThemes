@@ -1,5 +1,6 @@
 import {
   error,
+  isLegacyTheme,
   isSameTheme,
   parseJson,
   type Result,
@@ -124,10 +125,21 @@ export const createThemesStore = (sdk: CaidoSDK) => {
       return;
     }
 
-    const theme = await add(parseJson(text));
-    if (theme !== undefined) {
-      toast("Theme imported", "success");
+    const input = parseJson(text);
+    const theme = await add(input);
+    if (theme === undefined) {
+      return;
     }
+
+    if (isLegacyTheme(input)) {
+      sdk.window.showToast(
+        "This theme was made for Caido Themes 1.x. Its colors were converted to the new format, so check them in the editor before applying it.",
+        { variant: "warning", duration: 8000 },
+      );
+      return;
+    }
+
+    toast("Theme imported", "success");
   };
 
   const exportTheme = ({ id: _id, ...content }: Theme) => {
