@@ -27,7 +27,7 @@ A color that is left out keeps Caido's own value, or follows a related color fro
 }
 ```
 
-Theme files exported from Caido Themes 1.x can't be imported. They were made for Caido's old styling, so create them again in the theme editor.
+Theme files exported from Caido Themes 1.x can still be imported. Their colors are converted to the new format as well as possible, and the theme opens in the editor so you can check it.
 
 ## Installation
 

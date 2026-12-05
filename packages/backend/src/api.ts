@@ -1,5 +1,5 @@
 import type { SDK } from "caido:plugin";
-import { error, ok, parseImportedTheme, validateTheme } from "shared";
+import { error, migrateTheme, ok, validateTheme } from "shared";
 
 import type { ThemeRepository } from "./storage/repository";
 
@@ -7,12 +7,12 @@ export const createThemesApi = (repository: ThemeRepository) => ({
   getThemes: async (_sdk: SDK) => ok(await repository.list()),
 
   addTheme: async (_sdk: SDK, input: unknown) => {
-    const content = parseImportedTheme(input);
-    if (content.kind === "Error") {
-      return content;
+    const content = migrateTheme(input);
+    if (content === undefined) {
+      return error("This is not a valid theme");
     }
 
-    return ok(await repository.create(content.value));
+    return ok(await repository.create(content));
   },
 
   updateTheme: async (_sdk: SDK, id: string, input: unknown) => {

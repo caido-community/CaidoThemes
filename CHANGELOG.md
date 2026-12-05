@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- Importing a theme file from Caido Themes 1.x converted it and added it anyway. 1.x files are now rejected with a message saying they no longer work and need to be made again in the theme editor.
+- Importing a theme file from Caido Themes 1.x gave no sign that it was converted. It now shows a warning that the colors were converted and opens the theme in the editor to check them.
 
 ## [2.0.0] - 2026-11-27
 

@@ -1,10 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  LEGACY_IMPORT_ERROR,
-  migrateTheme,
-  parseImportedTheme,
-} from "./migrate";
+import { isLegacyTheme, migrateTheme } from "./migrate";
 import { PRESETS } from "./presets";
 
 const legacyTheme = {
@@ -160,53 +156,25 @@ describe("migrateTheme", () => {
   });
 });
 
-describe("parseImportedTheme", () => {
-  it("accepts a v2 theme", () => {
-    const theme = {
-      version: 2,
-      name: "Current",
-      description: "",
-      author: "",
-      tokens: { "--color-surface-page": { dark: "#000000" } },
-    };
-
-    expect(parseImportedTheme(theme)).toEqual({ kind: "Success", value: theme });
+describe("isLegacyTheme", () => {
+  it("is true for a 1.x theme", () => {
+    expect(isLegacyTheme(legacyTheme)).toBe(true);
   });
 
-  it("rejects a 1.x theme instead of converting it", () => {
-    expect(parseImportedTheme(legacyTheme)).toEqual({
-      kind: "Error",
-      error: LEGACY_IMPORT_ERROR,
-    });
+  it("is false for a v2 theme", () => {
+    expect(
+      isLegacyTheme({
+        version: 2,
+        name: "Current",
+        description: "",
+        author: "",
+        tokens: {},
+      }),
+    ).toBe(false);
   });
 
-  it("rejects an unedited 1.x preset", () => {
-    const legacyOcean = {
-      name: "Ocean Blue",
-      primary: { dark: "#1a2b3c", light: "#3a5a7a", subtle: "#2c4a6a" },
-    };
-
-    expect(parseImportedTheme(legacyOcean)).toMatchObject({ kind: "Error" });
-  });
-
-  it("rejects data that is not a theme", () => {
-    for (const input of [undefined, "text", { name: "No colors" }]) {
-      expect(parseImportedTheme(input)).toEqual({
-        kind: "Error",
-        error: "This is not a valid theme",
-      });
-    }
-  });
-
-  it("rejects a v2 theme with a color that is not hex", () => {
-    const theme = {
-      version: 2,
-      name: "Injected",
-      description: "",
-      author: "",
-      tokens: { "--color-surface-page": { dark: "red; } * { color: red" } },
-    };
-
-    expect(parseImportedTheme(theme)).toMatchObject({ kind: "Error" });
+  it("is false for data that is not a theme", () => {
+    expect(isLegacyTheme(undefined)).toBe(false);
+    expect(isLegacyTheme({ name: "No colors" })).toBe(false);
   });
 });

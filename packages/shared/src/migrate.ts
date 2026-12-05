@@ -1,5 +1,4 @@
 import { findUneditedPreset } from "./presets";
-import { error, ok, type Result } from "./result";
 import {
   isHexColor,
   THEME_LIMITS,
@@ -69,18 +68,6 @@ export const migrateTheme = (stored: unknown) => {
   return undefined;
 };
 
-export const LEGACY_IMPORT_ERROR =
-  "This theme was made for Caido Themes 1.x and does not work with Caido's new design system. Create it again in the theme editor.";
-
-export const parseImportedTheme = (input: unknown): Result<ThemeContent> => {
-  const v2 = ThemeV2Schema.safeParse(input);
-  if (v2.success) {
-    return ok(v2.data);
-  }
-
-  if (ThemeV1Schema.safeParse(input).success) {
-    return error(LEGACY_IMPORT_ERROR);
-  }
-
-  return error("This is not a valid theme");
-};
+export const isLegacyTheme = (input: unknown) =>
+  !ThemeV2Schema.safeParse(input).success &&
+  ThemeV1Schema.safeParse(input).success;
