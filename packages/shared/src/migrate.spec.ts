@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { migrateTheme } from "./migrate";
+import {
+  LEGACY_IMPORT_ERROR,
+  migrateTheme,
+  parseImportedTheme,
+} from "./migrate";
 import { PRESETS } from "./presets";
 
 const legacyTheme = {
@@ -153,5 +157,56 @@ describe("migrateTheme", () => {
     expect(migrateTheme({ ...legacyTheme, name: "  " })).toMatchObject({
       name: "Untitled theme",
     });
+  });
+});
+
+describe("parseImportedTheme", () => {
+  it("accepts a v2 theme", () => {
+    const theme = {
+      version: 2,
+      name: "Current",
+      description: "",
+      author: "",
+      tokens: { "--color-surface-page": { dark: "#000000" } },
+    };
+
+    expect(parseImportedTheme(theme)).toEqual({ kind: "Success", value: theme });
+  });
+
+  it("rejects a 1.x theme instead of converting it", () => {
+    expect(parseImportedTheme(legacyTheme)).toEqual({
+      kind: "Error",
+      error: LEGACY_IMPORT_ERROR,
+    });
+  });
+
+  it("rejects an unedited 1.x preset", () => {
+    const legacyOcean = {
+      name: "Ocean Blue",
+      primary: { dark: "#1a2b3c", light: "#3a5a7a", subtle: "#2c4a6a" },
+    };
+
+    expect(parseImportedTheme(legacyOcean)).toMatchObject({ kind: "Error" });
+  });
+
+  it("rejects data that is not a theme", () => {
+    for (const input of [undefined, "text", { name: "No colors" }]) {
+      expect(parseImportedTheme(input)).toEqual({
+        kind: "Error",
+        error: "This is not a valid theme",
+      });
+    }
+  });
+
+  it("rejects a v2 theme with a color that is not hex", () => {
+    const theme = {
+      version: 2,
+      name: "Injected",
+      description: "",
+      author: "",
+      tokens: { "--color-surface-page": { dark: "red; } * { color: red" } },
+    };
+
+    expect(parseImportedTheme(theme)).toMatchObject({ kind: "Error" });
   });
 });

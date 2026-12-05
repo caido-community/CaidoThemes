@@ -6,7 +6,7 @@ Change Caido's colors for the light and dark appearance, from the page backgroun
 
 ## Requirements
 
-Caido 0.60 or later. Themes created with an earlier version of the plugin are migrated automatically the first time it starts.
+Caido 0.60 or later. When you update from Caido Themes 1.x, the themes you saved are converted to the new format the first time the plugin starts.
 
 ## Theme format
 
@@ -27,7 +27,7 @@ A color that is left out keeps Caido's own value, or follows a related color fro
 }
 ```
 
-Themes exported by earlier versions of the plugin can still be imported.
+Theme files exported from Caido Themes 1.x can't be imported. They were made for Caido's old styling, so create them again in the theme editor.
 
 ## Installation
 
